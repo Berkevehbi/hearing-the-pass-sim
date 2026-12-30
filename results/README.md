@@ -19,6 +19,7 @@ From the repository root (Python 3.8 or newer):
 | `walks.csv` (generated, not in git) | 29 filmed walks; `in_main_analysis` marks the three walks left out |
 | `item_means.csv` | group means of the six rating items per message (copied from Table 5 of the written report) |
 | `analyse.py` | descriptive table, tests, effect sizes, planning aid; writes `summary.md` (generated, not in git) |
+| `sample_size.py` | simulated power for 24, 36, 48 and 60 participants; adds it to `summary.md` |
 | `figures.py` | writes the two figures into `figures/` (generated, not in git) |
 
 ## Limits

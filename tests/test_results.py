@@ -93,3 +93,28 @@ def test_figures(rows, tmp_path, monkeypatch):
     figures.main()
     names = sorted(p.name for p in tmp_path.iterdir())
     assert names == ["first_move.pdf", "first_move.png", "item_means.pdf", "item_means.png"]
+
+
+def test_simulated_power_matches_the_formula(scipy_needed):
+    np = pytest.importorskip("numpy")
+    from scipy import stats
+    import sample_size
+
+    rng = np.random.RandomState(1)
+    # variance of a person's difference: 12^2 + 2 * 16^2 / 2 = 20^2, so dz = 0.5
+    got = sample_size.power(34, 10, 12.0, 16.0, 2, rng)
+    exact = stats.ncf.sf(stats.f.ppf(0.95, 1, 33), 1, 33, 34 * 0.5 ** 2)
+    assert got == pytest.approx(exact, abs=0.015)
+    assert sample_size.power(24, 0, 12.0, 16.0, 2, rng) == pytest.approx(0.05, abs=0.01)
+
+
+def test_spreads_recover_known_values():
+    pytest.importorskip("numpy")
+    import sample_size
+
+    rows = [{"participant": p, "condition": c, "peak_d_cm": base + step}
+            for p, diff in (("A", 0.0), ("B", 40.0))
+            for c, base in (("P", 0.0), ("I", diff), ("A", 0.0)) for step in (-3.0, 3.0)]
+    noise = sample_size.walk_sd(rows)
+    assert noise == pytest.approx(18 ** 0.5)                    # each pair is 6 apart
+    assert sample_size.person_sd(rows, noise) == pytest.approx((800 - 18) ** 0.5)

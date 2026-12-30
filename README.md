@@ -24,6 +24,8 @@ walk is logged; everything simulated is labelled `SYNTHETIC`.
 | Session runner and operator console | `scripts/run_session.py`, `scripts/operator_console.py` |
 | Gazebo simulation | `launch/experiment_sim.launch`, `docker/`, "Simulation rehearsal" below |
 | Pilot video analysis and results | [video-analysis/README.md](video-analysis/README.md), [video-analysis/REPORT.md](video-analysis/REPORT.md) |
+| Rebuild the pilot movement results | [results/README.md](results/README.md), run `python results/run_all.py` |
+| Check a session log after a walk | [docs/LOG_CHECK.md](docs/LOG_CHECK.md), `scripts/check_session_log.py` |
 | Tests (no ROS needed) | `tests/`, run `python -m pytest -q` |
 
 The controller does not use the ROS navigation stack (`move_base`). It follows one predefined path
@@ -40,12 +42,18 @@ that is mirrored for left and right, so the path is the same for every message.
 
 Known gaps:
 
-- The robot did not log the message, side and route of each walk. The controller settings of the
+- We have no robot log with the message, side and route of each pilot walk. `scripts/run_session.py`
+  can write one, and `scripts/check_session_log.py` (added after the pilot, tested only with
+  synthetic logs) checks that it is complete. The controller settings of the
   pilot day are not recorded here either; `config/experiment.yaml` holds the defaults, and
   `docs/raporlar/ROBOT_KORIDOR_YAPILACAKLAR.md` holds the test settings of 9 December.
+- In manual mode (`trigger.mode=manual`) the L / R key of `scripts/operator_console.py` changes the
+  path of the robot but not the message, so the two can disagree. Found by reading the code; not
+  fixed, because it could not be tested on the robot.
 - `stimuli/` contains placeholder beeps, not the Turkish recordings used in the pilot.
 - The questionnaire analysis code is not in this repository.
-- Videos and data per walk are not public, because consent for public sharing is not confirmed.
+- Videos and raw tracking data are not public, because consent for public sharing is not confirmed.
+  `video-analysis/REPORT.md` shows rounded values per walk under the codes S1-S6.
 
 ## Study day in 5 steps (the short version)
 
@@ -105,6 +113,7 @@ Makefile, requirements.txt, setup.bash, CMakeLists.txt, package.xml
 | `scripts/measure_robot_speed.py` | yes | measures the real robot's cruise speed, acceleration, stopping distance |
 | `scripts/make_corridor.py`, `run.sh` | (Gazebo) | generate the corridor world (also `--from-config`) and start Gazebo |
 | `scripts/cmd_vel_limiter.py`, `human_body_follower.py`, `approach_human.py` | yes | sim velocity limiter, actor collision body, example approach |
+| `scripts/check_session_log.py` | no | checks that message, side and route of every planned walk are logged |
 | `scripts/make_schedule.py` | no | per-participant walk order and digit codes |
 | `scripts/stimuli_check.py`, `make_placeholder_stimuli.py` | no | stimulus checks; placeholder beeps |
 | `scripts/feasibility_sweep.py` | no | kinematic feasibility sweep (MODEL ESTIMATE) |
